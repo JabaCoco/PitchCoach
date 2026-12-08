@@ -40,7 +40,16 @@ button{cursor:pointer}
 .btn.turn{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .btn.ghost{background:transparent}
 .btn.ghost:hover{background:var(--surface)}
+.btn.danger{background:transparent;color:#B42318}
+.btn.danger:hover{background:#FDEDEC}
+.btn.danger:disabled{color:var(--muted)}
+.btn.small{min-height:34px;padding:0 12px;font-size:.8rem;flex:0 0 auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+dialog{border:1px solid var(--line);border-radius:var(--r);padding:22px;max-width:380px;width:90vw;color:var(--text);background:var(--bg)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h2{color:var(--text);font-size:1.05rem;margin-bottom:10px}
+dialog p{font-size:.88rem;color:var(--muted);margin-bottom:14px}
+dialog .row{margin-top:14px}
 
 /* ---------- Accueil / configuration ---------- */
 h1{font-size:1.7rem;font-weight:700;letter-spacing:-.01em;margin-bottom:18px}
@@ -52,9 +61,9 @@ label.f{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px}
 textarea{width:100%;min-height:200px;resize:vertical;padding:14px;border:0;border-radius:calc(var(--r) - 4px);
   background:var(--surface2);color:var(--text);font-size:1rem;line-height:1.55}
 textarea:focus{outline:2px solid var(--accent)}
-select,input[type=text],input[type=number]{width:100%;min-height:44px;padding:0 12px;border:0;border-radius:calc(var(--r) - 4px);
+select,input[type=text],input[type=number],input[type=password]{width:100%;min-height:44px;padding:0 12px;border:0;border-radius:calc(var(--r) - 4px);
   background:var(--surface2);color:var(--text)}
-select:focus,input[type=text]:focus,input[type=number]:focus{outline:2px solid var(--accent)}
+select:focus,input[type=text]:focus,input[type=number]:focus,input[type=password]:focus{outline:2px solid var(--accent)}
 .row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
 .row>*{flex:1 1 200px}
 .row>.btn{flex:0 0 auto}
@@ -274,6 +283,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1.5 12c1.5-4 5.5-7.5 10.5-7.5S21 8 22.5 12c-1.5 4-5.5 7.5-10.5 7.5S3 16 1.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a3 3 0 0 0 4.24 4.24M9.9 4.6A10.8 10.8 0 0 1 12 4.5c5 0 9 3.5 10.5 7.5a12.6 12.6 0 0 1-3.1 4.3M6.6 6.6C4.6 8 3.1 10 1.5 12c.6 1.4 1.5 2.7 2.6 3.9"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></symbol>
 </svg>
 
 <!-- ============ ACCUEIL / CONFIG ============ -->
@@ -287,6 +297,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <button class="navitem" data-panel="settings" title="Réglages"><svg class="i"><use href="#i-settings"/></svg><span>Réglages</span></button>
       <button class="navitem" data-panel="train" title="Entraînement"><svg class="i"><use href="#i-play"/></svg><span>Entraîn.</span></button>
       <button class="navitem" data-panel="bilans" title="Bilans"><svg class="i"><use href="#i-chart"/></svg><span>Bilans</span></button>
+      <button class="navitem" data-panel="compte" title="Compte"><svg class="i"><use href="#i-user"/></svg><span>Compte</span></button>
     </nav>
 
     <div class="panels">
@@ -417,8 +428,59 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
           <div class="row" style="margin-top:14px"><button class="btn ghost" id="bilansClear">Effacer l'historique</button></div>
         </section>
       </section>
+
+      <section class="panel" data-panel="compte">
+        <h1>Compte</h1>
+        <p class="hint-line" id="sharedBanner" hidden></p>
+
+        <section class="card" id="acctConfigMissing" hidden>
+          <p class="hint-line">Compte et partage non configurés sur cette installation (voir README.md). L'entraînement fonctionne normalement sans compte.</p>
+        </section>
+
+        <section class="card" id="acctLoggedOut" hidden>
+          <h2>Créer un compte ou se connecter</h2>
+          <div class="row">
+            <div><label class="f" for="acctPseudo">Pseudo</label><input type="text" id="acctPseudo" maxlength="20" autocomplete="username" placeholder="3 à 20 caractères : lettres, chiffres, _"></div>
+            <div><label class="f" for="acctPass">Mot de passe</label><input type="password" id="acctPass" autocomplete="current-password" placeholder="8 caractères minimum"></div>
+          </div>
+          <div class="row">
+            <button class="btn" id="acctSignIn">Se connecter</button>
+            <button class="btn primary" id="acctSignUp">Créer un compte</button>
+          </div>
+          <p class="hint-line" id="acctError" role="alert"></p>
+          <p class="hint-line">Pas de vrai e-mail derrière ce compte : en cas de mot de passe oublié, il n'y a pas de récupération possible — note-le ailleurs.</p>
+        </section>
+
+        <section class="card" id="acctLoggedIn" hidden>
+          <h2>Connecté comme <span id="acctWho"></span></h2>
+          <div class="row"><button class="btn" id="acctSignOut">Se déconnecter</button></div>
+        </section>
+
+        <section class="card" id="acctPitchsCard" hidden>
+          <h2>Mes pitchs</h2>
+          <div class="row"><button class="btn primary" id="acctSave">Enregistrer ce pitch</button></div>
+          <p class="hint-line" id="acctSaveStatus"></p>
+          <div id="acctList"></div>
+        </section>
+
+        <section class="card" id="acctDanger" hidden>
+          <button class="btn ghost danger" id="acctDeleteBtn">Supprimer mon compte</button>
+        </section>
+      </section>
     </div>
   </div>
+
+  <dialog id="acctDeleteDialog">
+    <h2>Supprimer définitivement ton compte ?</h2>
+    <p>Tes pitchs enregistrés seront effacés et les liens de partage ne fonctionneront plus. Cette action est irréversible.</p>
+    <label class="f" for="acctDeletePass">Retape ton mot de passe pour confirmer</label>
+    <input type="password" id="acctDeletePass" autocomplete="current-password">
+    <p class="hint-line" id="acctDeleteError" role="alert"></p>
+    <div class="row">
+      <button class="btn" id="acctDeleteCancel" autofocus>Annuler</button>
+      <button class="btn danger" id="acctDeleteConfirm" disabled>Supprimer définitivement</button>
+    </div>
+  </dialog>
 
   <nav class="tabbar" aria-label="Navigation">
     <button class="tabitem on" data-panel="pitch" aria-label="Mon pitch" title="Mon pitch"><svg class="i"><use href="#i-file"/></svg><i class="dot"></i><span class="sr">Mon pitch</span></button>
@@ -426,6 +488,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <button class="tabitem" data-panel="settings" aria-label="Réglages" title="Réglages"><svg class="i"><use href="#i-settings"/></svg><i class="dot"></i><span class="sr">Réglages</span></button>
     <button class="tabitem" data-panel="train" aria-label="Entraînement" title="Entraînement"><svg class="i"><use href="#i-play"/></svg><i class="dot"></i><span class="sr">Entraînement</span></button>
     <button class="tabitem" data-panel="bilans" aria-label="Bilans" title="Bilans"><svg class="i"><use href="#i-chart"/></svg><i class="dot"></i><span class="sr">Bilans</span></button>
+    <button class="tabitem" data-panel="compte" aria-label="Compte" title="Compte"><svg class="i"><use href="#i-user"/></svg><i class="dot"></i><span class="sr">Compte</span></button>
   </nav>
 </main>
 
@@ -492,6 +555,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
 <script>
 'use strict';
+/* =====================================================================
+   COMPTE / PARTAGE — à remplir avec les valeurs de ton projet Supabase
+   (Project Settings > API : "Project URL" et clé "anon" / "public" —
+   JAMAIS la clé "service_role"). Voir README.md pour la marche à suivre.
+   Tant que ce n'est pas rempli, l'appli fonctionne normalement SANS compte.
+   ===================================================================== */
+const SUPABASE_URL='METTRE_ICI_L_URL_DU_PROJET_SUPABASE';       // ex: https://xxxxxxxx.supabase.co
+const SUPABASE_ANON_KEY='METTRE_ICI_LA_CLE_ANON_PUBLIQUE';      // commence par "eyJ..."
+const SUPABASE_READY=/^https:\/\/.+\.supabase\.co\/?$/.test(SUPABASE_URL);
+
 /* =====================================================================
    Fournisseur de voix — interface unique : listVoices(), speak(texte, voix, opts), cancel()
    Pour brancher plus tard une API de synthèse en ligne (avec cache audio) :
@@ -1398,6 +1471,7 @@ function showPanel(name){
   $$('.tabitem').forEach(b=>b.classList.toggle('on',b.dataset.panel===name));
   if(name==='train') renderTrainSummary();
   if(name==='bilans') renderBilans();
+  if(name==='compte') openAccountPanel();
 }
 function renderTrainSummary(){
   const sum=$('#trainSummary'); if(sum){
@@ -1423,6 +1497,211 @@ function toggleFullscreen(){
   if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
   else document.exitFullscreen?.();
 }
+
+/* =====================================================================
+   Compte et partage (Supabase) — entièrement optionnel et chargé à la
+   demande (même principe que loadJSZip pour l'import .docx) : si
+   SUPABASE_READY est faux, ou si le chargement échoue (pas d'Internet),
+   l'entraînement continue de fonctionner normalement sans compte.
+   ===================================================================== */
+const PSEUDO_RE=/^[a-z0-9_]{3,20}$/;
+function pseudoToEmail(pseudo){ return pseudo.toLowerCase()+'@pitchcoach.app'; }
+let sbLibP=null;
+function loadSupabaseLib(){
+  if(window.supabase) return Promise.resolve();
+  return sbLibP||(sbLibP=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0/dist/umd/supabase.js';
+    s.onload=res; s.onerror=()=>{ sbLibP=null; rej(new Error('supabase-js')); }; document.head.appendChild(s);
+  }));
+}
+let sb=null, acctSession=null, myPitchs=[], sharedPitch=null;
+async function getSb(){
+  if(!SUPABASE_READY) return null;
+  if(sb) return sb;
+  await loadSupabaseLib();
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  return sb;
+}
+function mapAuthError(msg){
+  msg=(msg||'').toLowerCase();
+  if(msg.includes('already registered')||msg.includes('already exists')||msg.includes('duplicate')) return 'Ce pseudo est déjà pris.';
+  if(msg.includes('invalid login credentials')) return 'Pseudo ou mot de passe incorrect.';
+  if(msg.includes('password')) return 'Mot de passe trop court (8 caractères minimum).';
+  return 'Erreur : '+msg;
+}
+function acctSetError(msg){ const el=$('#acctError'); if(el) el.textContent=msg||''; }
+async function openAccountPanel(){
+  acctSetError('');
+  $('#acctConfigMissing').hidden=true;
+  if(!SUPABASE_READY){
+    $('#acctConfigMissing').hidden=false;
+    $('#acctConfigMissing').querySelector('p').textContent='Compte et partage non configurés sur cette installation (voir README.md). L\'entraînement fonctionne normalement sans compte.';
+    $('#acctLoggedOut').hidden=true; $('#acctLoggedIn').hidden=true; $('#acctPitchsCard').hidden=true; $('#acctDanger').hidden=true;
+    return;
+  }
+  try{
+    const client=await getSb();
+    const {data}=await client.auth.getSession();
+    acctSession=data.session;
+    renderAccountPanel();
+    if(acctSession) loadMyPitchs();
+  }catch(e){
+    $('#acctConfigMissing').hidden=false;
+    $('#acctConfigMissing').querySelector('p').textContent='Impossible de contacter le service de compte (pas d\'Internet ?). L\'entraînement fonctionne normalement sans compte.';
+    $('#acctLoggedOut').hidden=true; $('#acctLoggedIn').hidden=true; $('#acctPitchsCard').hidden=true; $('#acctDanger').hidden=true;
+  }
+}
+function renderAccountPanel(){
+  const in_=!!acctSession;
+  $('#acctLoggedOut').hidden=in_;
+  $('#acctLoggedIn').hidden=!in_;
+  $('#acctPitchsCard').hidden=!in_;
+  $('#acctDanger').hidden=!in_;
+  if(in_) $('#acctWho').textContent='@'+(acctSession.user.email||'').split('@')[0];
+}
+async function acctSignUp(){
+  acctSetError('');
+  const pseudo=$('#acctPseudo').value.trim().toLowerCase(), pass=$('#acctPass').value;
+  if(!PSEUDO_RE.test(pseudo)) return acctSetError('Pseudo invalide : 3 à 20 caractères, lettres/chiffres/_ uniquement.');
+  if(pass.length<8) return acctSetError('Mot de passe trop court (8 caractères minimum).');
+  const client=await getSb(); if(!client) return acctSetError('Compte non configuré.');
+  const {data,error}=await client.auth.signUp({email:pseudoToEmail(pseudo),password:pass});
+  if(error) return acctSetError(mapAuthError(error.message));
+  acctSession=data.session;
+  if(!acctSession) return acctSetError('Compte créé, mais la connexion automatique a échoué : désactive "Confirm email" dans Supabase (voir README.md).');
+  $('#acctPass').value=''; renderAccountPanel(); loadMyPitchs();
+}
+async function acctSignIn(){
+  acctSetError('');
+  const pseudo=$('#acctPseudo').value.trim().toLowerCase(), pass=$('#acctPass').value;
+  if(!pseudo||!pass) return acctSetError('Pseudo et mot de passe requis.');
+  const client=await getSb(); if(!client) return acctSetError('Compte non configuré.');
+  const {data,error}=await client.auth.signInWithPassword({email:pseudoToEmail(pseudo),password:pass});
+  if(error) return acctSetError(mapAuthError(error.message));
+  acctSession=data.session; $('#acctPass').value=''; renderAccountPanel(); loadMyPitchs();
+}
+async function acctSignOut(){
+  const client=await getSb(); if(client) await client.auth.signOut();
+  acctSession=null; myPitchs=[]; renderAccountPanel(); renderPitchList();
+}
+function currentPitchSnapshot(){
+  return {
+    parties:{source:C.source,fileName:C.fileName,segments:C.source==='docx'?C.segments:[],colorMap:C.colorMap,speakers:C.speakers,me:C.me,script:$('#script').value},
+    reglages:{rate:$('#rate').value,mask:$('#maskSel').value,goal:$('#goal').value,vMale:$('#vMale').value,vFemale:$('#vFemale').value,showOthers:$('#showOthers').checked,showMine:$('#showMine').checked}
+  };
+}
+async function acctSavePitch(){
+  const client=await getSb(); if(!client||!acctSession) return;
+  const titre=(prompt('Titre de ce pitch :','Mon pitch')||'').trim();
+  if(!titre) return;
+  const snap=currentPitchSnapshot(), status=$('#acctSaveStatus');
+  status.textContent='Enregistrement…';
+  const {error}=await client.from('pitchs').insert({owner:acctSession.user.id,titre,parties:snap.parties,reglages:snap.reglages});
+  status.textContent=error?('Échec : '+error.message):'Pitch enregistré.';
+  if(!error) loadMyPitchs();
+}
+async function loadMyPitchs(){
+  const client=await getSb(); if(!client||!acctSession) return;
+  const {data,error}=await client.from('pitchs').select('id,titre,code_partage,created_at').eq('owner',acctSession.user.id).order('created_at',{ascending:false});
+  myPitchs=error?[]:(data||[]); renderPitchList();
+}
+function shareLinkFor(code){ return location.origin+location.pathname+'?code='+encodeURIComponent(code); }
+function renderPitchList(){
+  const el=$('#acctList'); if(!el) return;
+  el.innerHTML=myPitchs.length?myPitchs.map(p=>{
+    const d=new Date(p.created_at).toLocaleDateString('fr-FR');
+    return `<div class="sumrow" data-id="${p.id}">
+      <span class="tx">${esc(p.titre)} <small style="color:var(--muted)">· ${d}</small></span>
+      <button class="btn ghost small" data-act="load">Charger</button>
+      <button class="btn ghost small" data-act="share">Partager</button>
+      <button class="btn ghost small danger" data-act="del">Supprimer</button>
+    </div>`
+    +(p.code_partage?`<p class="hint-line">Lien : <code>${esc(shareLinkFor(p.code_partage))}</code> <button class="btn ghost small" data-act="copy" data-code="${esc(p.code_partage)}">Copier le lien</button></p>`:'');
+  }).join(''):'<p class="hint-line">Aucun pitch enregistré pour l’instant.</p>';
+}
+function genShareCode(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sans caractères ambigus (0/O, 1/I/L)
+  let s=''; for(let i=0;i<7;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+async function sharePitchAction(id){
+  const client=await getSb(); if(!client) return;
+  for(let i=0;i<5;i++){
+    const code=genShareCode();
+    const {error}=await client.from('pitchs').update({code_partage:code}).eq('id',id);
+    if(!error) return loadMyPitchs();
+    if(error.code!=='23505'){ alert('Erreur de partage : '+error.message); return; }
+  }
+  alert('Impossible de générer un code de partage, réessaie.');
+}
+async function deletePitchAction(id){
+  if(!confirm('Supprimer ce pitch enregistré ? Son lien de partage, s\'il existe, arrêtera de fonctionner.')) return;
+  const client=await getSb(); if(!client) return;
+  const {error}=await client.from('pitchs').delete().eq('id',id);
+  if(error) alert('Erreur : '+error.message); else loadMyPitchs();
+}
+function applyPitchSnapshot(parties,reglages){
+  parties=parties||{};
+  Object.assign(C,{source:parties.source||'text',fileName:parties.fileName||'',segments:parties.segments||[],colorMap:parties.colorMap||{},speakers:parties.speakers||[],me:parties.me||0});
+  $('#script').value=parties.script||'';
+  if(C.source==='docx') computeColors(); else rebuildFromText();
+  if(reglages){
+    if(reglages.rate) $('#rate').value=reglages.rate;
+    if(reglages.mask) $('#maskSel').value=reglages.mask;
+    if(reglages.goal) $('#goal').value=reglages.goal;
+    if(reglages.vMale) $('#vMale').value=reglages.vMale;
+    if(reglages.vFemale) $('#vFemale').value=reglages.vFemale;
+    if('showOthers' in reglages) $('#showOthers').checked=reglages.showOthers!==false;
+    if('showMine' in reglages) $('#showMine').checked=reglages.showMine!==false;
+  }
+  renderConfig(); saveConfig(); updateScriptStats();
+}
+async function loadPitchForTraining(id){
+  const client=await getSb(); if(!client) return;
+  const {data,error}=await client.from('pitchs').select('parties,reglages').eq('id',id).single();
+  if(error||!data) return alert('Impossible de charger ce pitch.');
+  applyPitchSnapshot(data.parties,data.reglages);
+  showPanel('pitch');
+}
+async function checkSharedCodeInUrl(){
+  const code=new URLSearchParams(location.search).get('code'); if(!code) return;
+  const banner=$('#sharedBanner');
+  try{
+    const client=await getSb(); if(!client) throw new Error('non configuré');
+    const {data,error}=await client.rpc('get_shared_pitch',{p_code:code});
+    const row=Array.isArray(data)?data[0]:data;
+    if(error||!row) throw error||new Error('introuvable');
+    applyPitchSnapshot(row.parties,row.reglages);
+    sharedPitch={titre:row.titre,code};
+    banner.hidden=false;
+    banner.textContent=`Pitch partagé chargé en lecture seule : « ${row.titre} ». Choisis ta partie dans « Intervenants » puis entraîne-toi ; « Enregistrer ce pitch » en créera une copie dans ton compte.`;
+    showPanel('pitch');
+  }catch(e){
+    banner.hidden=false; banner.textContent='Code de partage introuvable, expiré, ou pas d\'Internet.';
+  }finally{
+    history.replaceState(null,'',location.pathname);
+  }
+}
+function openDeleteDialog(){
+  $('#acctDeletePass').value=''; $('#acctDeleteError').textContent=''; $('#acctDeleteConfirm').disabled=true;
+  $('#acctDeleteDialog').showModal();
+}
+async function confirmDeleteAccount(){
+  const client=await getSb(); if(!client||!acctSession) return;
+  const pass=$('#acctDeletePass').value, btn=$('#acctDeleteConfirm');
+  btn.disabled=true;
+  const {error:authErr}=await client.auth.signInWithPassword({email:acctSession.user.email,password:pass});
+  if(authErr){ $('#acctDeleteError').textContent='Mot de passe incorrect.'; btn.disabled=false; return; }
+  const {error}=await client.rpc('delete_my_account');
+  if(error){ $('#acctDeleteError').textContent='Erreur : '+error.message; btn.disabled=false; return; }
+  await client.auth.signOut();
+  acctSession=null; myPitchs=[];
+  $('#acctDeleteDialog').close();
+  renderAccountPanel(); renderPitchList();
+  const banner=$('#sharedBanner'); banner.hidden=false; banner.textContent='Compte supprimé.';
+}
+
 /* =====================================================================
    Branchements
    ===================================================================== */
@@ -1513,6 +1792,23 @@ function init(){
   $('#rHome').onclick=()=>showScreen('home');
   $('#bFull').onclick=toggleFullscreen;
   $('#bilansClear').onclick=()=>{ store.set({history:[]}); renderBilans(); };
+  $('#acctSignUp').onclick=acctSignUp;
+  $('#acctSignIn').onclick=acctSignIn;
+  $('#acctSignOut').onclick=acctSignOut;
+  $('#acctSave').onclick=acctSavePitch;
+  $('#acctList').addEventListener('click',e=>{
+    const row=e.target.closest('[data-id]'), id=row?.dataset.id, btn=e.target.closest('button[data-act]');
+    if(!btn||!id&&btn.dataset.act!=='copy') return;
+    if(btn.dataset.act==='load') loadPitchForTraining(id);
+    else if(btn.dataset.act==='share') sharePitchAction(id);
+    else if(btn.dataset.act==='del') deletePitchAction(id);
+    else if(btn.dataset.act==='copy') navigator.clipboard?.writeText(shareLinkFor(btn.dataset.code)).then(()=>{ const t=btn.textContent; btn.textContent='Copié !'; setTimeout(()=>btn.textContent=t,1500); });
+  });
+  $('#acctDeleteBtn').onclick=openDeleteDialog;
+  $('#acctDeleteCancel').onclick=()=>$('#acctDeleteDialog').close();
+  $('#acctDeletePass').addEventListener('input',e=>{ $('#acctDeleteConfirm').disabled=e.target.value.length===0; });
+  $('#acctDeleteConfirm').onclick=confirmDeleteAccount;
+  checkSharedCodeInUrl();
   $$('.navitem,.tabitem').forEach(b=>b.addEventListener('click',()=>showPanel(b.dataset.panel)));
   addEventListener('keydown',e=>{
     if(!S.active||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
