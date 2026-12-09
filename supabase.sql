@@ -1,6 +1,9 @@
 -- ============================================================================
 -- PitchCoach — script à coller dans Supabase : Project > SQL Editor > New query
 -- Exécute tout le script d'un coup (bouton "Run").
+--
+-- Projet partagé avec une autre appli : ne jamais utiliser CREATE OR REPLACE
+-- sur un nom existant d'une autre appli.
 -- ============================================================================
 
 -- Nécessaire pour gen_random_uuid() si l'extension n'est pas déjà active.
@@ -19,28 +22,28 @@ create table if not exists public.pitchs (
   created_at    timestamptz not null default now()
 );
 
-create index if not exists pitchs_owner_idx on public.pitchs(owner);
+create index if not exists pitchcoach_pitchs_owner_idx on public.pitchs(owner);
 
 alter table public.pitchs enable row level security;
 
 -- Chacun ne voit que ses propres pitchs.
-drop policy if exists "pitchs_select_own" on public.pitchs;
-create policy "pitchs_select_own" on public.pitchs
+drop policy if exists "pitchcoach_pitchs_select_own" on public.pitchs;
+create policy "pitchcoach_pitchs_select_own" on public.pitchs
   for select using (auth.uid() = owner);
 
 -- Chacun ne peut créer des pitchs que pour lui-même.
-drop policy if exists "pitchs_insert_own" on public.pitchs;
-create policy "pitchs_insert_own" on public.pitchs
+drop policy if exists "pitchcoach_pitchs_insert_own" on public.pitchs;
+create policy "pitchcoach_pitchs_insert_own" on public.pitchs
   for insert with check (auth.uid() = owner);
 
 -- Chacun ne peut modifier que ses propres pitchs (ex. attribuer un code de partage).
-drop policy if exists "pitchs_update_own" on public.pitchs;
-create policy "pitchs_update_own" on public.pitchs
+drop policy if exists "pitchcoach_pitchs_update_own" on public.pitchs;
+create policy "pitchcoach_pitchs_update_own" on public.pitchs
   for update using (auth.uid() = owner);
 
 -- Chacun ne peut supprimer que ses propres pitchs.
-drop policy if exists "pitchs_delete_own" on public.pitchs;
-create policy "pitchs_delete_own" on public.pitchs
+drop policy if exists "pitchcoach_pitchs_delete_own" on public.pitchs;
+create policy "pitchcoach_pitchs_delete_own" on public.pitchs
   for delete using (auth.uid() = owner);
 
 -- ----------------------------------------------------------------------------
@@ -48,7 +51,7 @@ create policy "pitchs_delete_own" on public.pitchs
 --    SECURITY DEFINER : contourne volontairement le RLS ci-dessus, mais ne
 --    renvoie que les colonnes nécessaires à l'entraînement (jamais "owner").
 -- ----------------------------------------------------------------------------
-create or replace function public.get_shared_pitch(p_code text)
+create function public.get_shared_pitchcoach_pitch(p_code text)
 returns table(titre text, parties jsonb, reglages jsonb)
 language sql
 security definer
@@ -60,8 +63,8 @@ as $$
   limit 1;
 $$;
 
-revoke all on function public.get_shared_pitch(text) from public;
-grant execute on function public.get_shared_pitch(text) to anon, authenticated;
+revoke all on function public.get_shared_pitchcoach_pitch(text) from public;
+grant execute on function public.get_shared_pitchcoach_pitch(text) to anon, authenticated;
 
 -- ----------------------------------------------------------------------------
 -- 3) Suppression de compte : supprime les pitchs de l'utilisateur connecté,
@@ -69,7 +72,7 @@ grant execute on function public.get_shared_pitch(text) to anon, authenticated;
 --    (un visiteur anonyme ou une autre clé ne peut pas l'appeler pour
 --    quelqu'un d'autre : auth.uid() est toujours CELUI du jeton envoyé).
 -- ----------------------------------------------------------------------------
-create or replace function public.delete_my_account()
+create function public.delete_pitchcoach_account()
 returns void
 language plpgsql
 security definer
@@ -87,8 +90,8 @@ begin
 end;
 $$;
 
-revoke all on function public.delete_my_account() from public;
-grant execute on function public.delete_my_account() to authenticated;
+revoke all on function public.delete_pitchcoach_account() from public;
+grant execute on function public.delete_pitchcoach_account() to authenticated;
 
 -- ============================================================================
 -- Pense aussi à désactiver la confirmation par e-mail (les comptes utilisent

@@ -561,8 +561,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
    JAMAIS la clé "service_role"). Voir README.md pour la marche à suivre.
    Tant que ce n'est pas rempli, l'appli fonctionne normalement SANS compte.
    ===================================================================== */
-const SUPABASE_URL='METTRE_ICI_L_URL_DU_PROJET_SUPABASE';       // ex: https://xxxxxxxx.supabase.co
-const SUPABASE_ANON_KEY='METTRE_ICI_LA_CLE_ANON_PUBLIQUE';      // commence par "eyJ..."
+const SUPABASE_URL='https://zqzhggubxmzpwdubnscb.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_bdfM_tCgfu5nS_r_bWmJWg_TT_f0bht'; // clé publishable : publique par conception, jamais la clé secrète
 const SUPABASE_READY=/^https:\/\/.+\.supabase\.co\/?$/.test(SUPABASE_URL);
 
 /* =====================================================================
@@ -1669,7 +1669,7 @@ async function checkSharedCodeInUrl(){
   const banner=$('#sharedBanner');
   try{
     const client=await getSb(); if(!client) throw new Error('non configuré');
-    const {data,error}=await client.rpc('get_shared_pitch',{p_code:code});
+    const {data,error}=await client.rpc('get_shared_pitchcoach_pitch',{p_code:code});
     const row=Array.isArray(data)?data[0]:data;
     if(error||!row) throw error||new Error('introuvable');
     applyPitchSnapshot(row.parties,row.reglages);
@@ -1693,7 +1693,7 @@ async function confirmDeleteAccount(){
   btn.disabled=true;
   const {error:authErr}=await client.auth.signInWithPassword({email:acctSession.user.email,password:pass});
   if(authErr){ $('#acctDeleteError').textContent='Mot de passe incorrect.'; btn.disabled=false; return; }
-  const {error}=await client.rpc('delete_my_account');
+  const {error}=await client.rpc('delete_pitchcoach_account');
   if(error){ $('#acctDeleteError').textContent='Erreur : '+error.message; btn.disabled=false; return; }
   await client.auth.signOut();
   acctSession=null; myPitchs=[];
